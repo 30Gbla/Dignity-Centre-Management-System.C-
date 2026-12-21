@@ -395,3 +395,28 @@ The Stage 3 console application connects to SQLite and displays the login menu.
 The test uses a temporary staff account. It shows that updating or deleting client records and creating user accounts require administrator permissions.
 
 ![Stage 3 test output showing staff access denied for three administrator-only actions](screenshots/stage-3-staff-permissions.webp)
+
+
+### Failed login and recovery
+
+Repeated incorrect sign-ins triggered a 30-second cooldown. After the wait, a correct sign-in succeeded (AU07–AU08).
+
+![Failed sign-in, cooldown, and a successful administrator sign-in after the wait](screenshots/stage-3-login-recovery.webp)
+
+### Invalid input rejected
+
+The registration form rejected a numeric first name and prompted for the field again rather than saving it (IV01).
+
+![Registration screen rejecting a numeric first name](screenshots/stage-3-input-validation.webp)
+
+### Backup verification
+
+A file-hash comparison returned true: the backup matched the original database at the time of copying. This was not a restore test.
+
+![PowerShell output confirming that the original database and backup hashes match](screenshots/stage-3-backup-verification.webp)
+
+### What changed after a retest
+
+In the first staff registration run, the record count did not match what was expected. The cause was not confirmed. On retest, the application saved a demonstration record, and staff retrieved that same record by ID after a restart (ST10, DV06). The record itself is not shown here to avoid publishing personal-looking data.
+
+See the [full test report](TEST_RESULTS.md) for all documented cases, including 11 of 11 Stage 2 database tests and 11 of 11 Stage 3 function-level permission checks. These are prototype results, not an external audit.
