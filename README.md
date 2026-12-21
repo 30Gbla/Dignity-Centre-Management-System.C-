@@ -380,3 +380,18 @@ Version 2.0 – Stage 3
 Core development and planned functional testing completed.
 
 Documentation and release preparation in progress.
+
+
+## Stage 3 screenshots
+
+### Login menu
+
+The Stage 3 console application connects to SQLite and displays the login menu.
+
+![Stage 3 console login menu after a successful SQLite connection](screenshots/stage-3-login.webp)
+
+### Staff permissions check
+
+The test uses a temporary staff account. It shows that updating or deleting client records and creating user accounts require administrator permissions.
+
+![Stage 3 test output showing staff access denied for three administrator-only actions](screenshots/stage-3-staff-permissions.webp)
