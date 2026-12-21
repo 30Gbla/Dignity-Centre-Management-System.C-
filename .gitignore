@@ -1,0 +1,57 @@
+
+# Compiled program files
+*.exe
+*.o
+*.obj
+app
+security_test
+
+# SQLite database files and backups
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.bak
+*.backup
+backups/
+
+# Client text records
+records*.txt
+
+# Compressed archives
+*.zip
+*.rar
+*.7z
+
+# Private screenshots and testing evidence
+*.png
+*.jpg
+*.jpeg
+*.webp
+screenshots/
+evidence/
+private/
+
+# Local credentials
+.env
+.env.*
+credentials.txt
+passwords.txt
+secrets/
+
+# IDE settings
+.vs/
+.vscode/
+
+# Temporary files
+*.tmp
+*.log
+
+# Operating system files
+Thumbs.db
+.DS_Store
