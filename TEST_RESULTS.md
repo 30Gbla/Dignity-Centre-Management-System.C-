@@ -1,41 +1,41 @@
-
 # Dignity Centre Management System V2.0
-
 # Software Testing Report
 
 ## 1. Testing Objectives
 
-The purpose of testing is to verify the functionality, reliability, data persistence, input validation and application-level security of the Dignity Centre Management System.
+The purpose of testing is to verify the functionality, reliability, data persistence, input validation and application-level access controls of the Dignity Centre Management System.
 
-Testing was conducted throughout the three development stages.
+This report records testing evidence from Stages 1–4. Results are marked as passed only where the supplied report or terminal screenshots provide evidence. Tests that have not been demonstrated are identified as pending or not independently verified.
 
 ## 2. Testing Environment
 
 | Component | Environment |
 |---|---|
-| Operating system | Windows / Linux |
+| Operating system | Windows |
 | Programming language | C++14 |
 | Compiler | GCC / G++ |
 | Development environment | Visual Studio Code |
 | Database | SQLite |
 | Password security | Windows BCrypt API |
-| Database verification | Python 3.14.3 |
+| Database verification | Python and SQLite |
 | Terminal | PowerShell |
-| Stage 3 final testing date | 21 December 2026 |
+| Stage 4 testing date | 22 December 2026 |
+
+The project was compiled using `g++` with C++14 and warning flags. The Windows build links against the BCrypt library.
 
 ## 3. Stage 1 – Client Management Testing
 
-Compiled using g++ with C++14, -Wall -Wextra -pedantic in a Linux environment.
+The Stage 1 tests were performed using scripted sessions in a temporary directory.
 
-Four scripted sessions in a temporary directory passed assertions covering:
+The supplied Stage 3 report records the following checks as passed:
 
-- Two registrations with identical names receive IDs 1 and 2.
-- Update reports success and replacement name is displayed.
-- Deletion cancellation reports cancellation.
-- Confirmed deletion reports success.
-- Unknown update ID reports not found.
-- New registration after deletion receives ID 3.
-- Restart displays updated and new names, not the deleted name, and preserves comma-containing address.
+- Two registrations with identical names received IDs 1 and 2.
+- An update reported success and displayed the replacement name.
+- Cancelling a deletion reported cancellation.
+- Confirming a deletion reported success.
+- An unknown update ID returned a not-found result.
+- A new registration after deletion received ID 3.
+- After restarting, updated and new names were displayed, the deleted name was absent, and an address containing a comma was preserved.
 
 Windows manual tests were pending at the end of Stage 1.
 
@@ -43,9 +43,9 @@ These checks do not establish comprehensive correctness, crash-safe saving or se
 
 ## 4. Stage 2 – SQLite Database Testing
 
-The application compiled successfully on Windows using g++ with C++14.
+The application was compiled on Windows using G++ and C++14.
 
-| Test ID | Test description | Result |
+| Test ID | Test description | Recorded result |
 |---|---|---|
 | DB01 | Open SQLite database | PASS |
 | DB02 | Create clients table | PASS |
@@ -59,13 +59,13 @@ The application compiled successfully on Windows using g++ with C++14.
 | DB10 | Exit and restart application | PASS |
 | DB11 | Retrieve saved records after restart | PASS |
 
-Result: All 11 documented Stage 2 database tests passed.
-
-Database persistence was confirmed after restarting the application.
+The supplied earlier report records all 11 Stage 2 database tests as passed. Database persistence was confirmed after restarting the application.
 
 ## 5. Stage 3 – Authentication Testing
 
-| Test ID | Test description | Expected result | Actual result | Status |
+The supplied earlier report records the following authentication tests:
+
+| Test ID | Test description | Expected result | Recorded actual result | Status |
 |---|---|---|---|---|
 | AU01 | Administrator login | Access granted | Login successful | PASS |
 | AU02 | Staff login | Access granted | Login successful | PASS |
@@ -78,160 +78,235 @@ Database persistence was confirmed after restarting the application.
 | AU09 | Successful login resets failed attempts | Counter reset | Counter reset confirmed | PASS |
 | AU10 | Logout | Session terminated | Logout successful | PASS |
 
+These are results carried forward from the previously supplied testing report; they were not all repeated during the Stage 4 terminal session.
+
 ## 6. Password Management Testing
 
-| Test ID | Test description | Expected result | Status |
-|---|---|---|---|
-| PW01 | Register account with short password | Reject password | PASS |
-| PW02 | Change password using incorrect current password | Reject request | PASS |
-| PW03 | Change to password shorter than 15 characters | Reject password | PASS |
-| PW04 | New password confirmation mismatch | Reject request | PASS |
-| PW05 | Administrator changes password | Password updated | PASS |
-| PW06 | Administrator uses old password | Login rejected | PASS |
-| PW07 | Administrator uses new password | Login successful | PASS |
-| PW08 | Reuse current password | Reject password | PASS |
-| PW09 | Staff changes password | Password updated | PASS |
-| PW10 | Staff uses old password | Login rejected | PASS |
-| PW11 | Staff uses new password after restart | Login successful | PASS |
-| PW12 | Staff role after password change | Role remains staff | PASS |
+The earlier report records the following password management tests:
 
-Password storage uses PBKDF2-HMAC-SHA256 with:
-
-- 600,000 iterations.
-- Random 16-byte salts.
-- 32-byte derived hashes.
-- Minimum password length of 15 characters.
-
-The stored hash format was inspected for selected accounts.
-
-This format inspection does not constitute an independent cryptographic security audit.
-
-## 7. Input Validation Testing
-
-| Test ID | Test description | Expected result | Status |
-|---|---|---|---|
-| IV01 | Numeric first name | Input rejected | PASS |
-| IV02 | Numeric last name | Input rejected | PASS |
-| IV03 | Phone number containing letters | Input rejected | PASS |
-| IV04 | Phone number too short | Input rejected | PASS |
-| IV05 | Phone number too long | Input rejected | PASS |
-| IV06 | Valid eight-digit phone format | Input accepted | PASS |
-| IV07 | Valid phone format with +357 prefix | Input accepted | PASS |
-| IV08 | Empty address | Input rejected | PASS |
-| IV09 | Empty service | Input rejected | PASS |
-| IV10 | Invalid information during client update | Input rejected | PASS |
-| IV11 | Valid replacement client information | Update successful | PASS |
-
-Phone validation checks the supported input format. It does not verify whether a telephone number exists.
-
-## 8. Administrator Functional Testing
-
-| Test ID | Test description | Result |
+| Test ID | Test description | Recorded result |
 |---|---|---|
-| AD01 | Administrator authentication | PASS |
-| AD02 | Display all clients | PASS |
-| AD03 | Search client by ID | PASS |
-| AD04 | Update existing client | PASS |
-| AD05 | Delete client with confirmation | PASS |
-| AD06 | Reject duplicate account registration | PASS |
-| AD07 | Administrator logout | PASS |
+| PW01 | Register account with short password | PASS |
+| PW02 | Change password using incorrect current password | PASS |
+| PW03 | Change to password shorter than 15 characters | PASS |
+| PW04 | New password confirmation mismatch | PASS |
+| PW05 | Administrator changes password | PASS |
+| PW06 | Administrator uses old password | PASS |
+| PW07 | Administrator uses new password | PASS |
+| PW08 | Reuse current password | PASS |
+| PW09 | Staff changes password | PASS |
+| PW10 | Staff uses old password | PASS |
+| PW11 | Staff uses new password after restart | PASS |
+| PW12 | Staff role after password change | PASS |
 
-## 9. Staff Functional Testing
+The earlier report describes password storage using PBKDF2-HMAC-SHA256 with 600,000 iterations, random 16-byte salts and 32-byte derived hashes, with a minimum password length of 15 characters.
 
-| Test ID | Test description | Expected result | Status |
+The earlier report also states that selected stored hash formats were inspected. This is not an independent cryptographic security audit.
+
+## 7. Stage 4 – Membership Information and Input Validation
+
+Stage 4 extends the member record with additional membership information.
+
+The member record includes:
+
+- Member ID
+- First name and last name
+- Phone number
+- Address
+- Service required
+- Registration date
+- Membership status
+- Preferred language
+- Household size
+
+### 7.1 Registration tests
+
+The terminal screenshots supplied during Stage 4 show successful registrations with the additional membership fields.
+
+| Test ID | Test description | Observed result | Status |
 |---|---|---|---|
-| ST01 | Staff authentication | Access granted | PASS |
-| ST02 | Display clients | Access granted | PASS |
-| ST03 | Search clients | Access granted | PASS |
-| ST04 | Attempt client update | Access denied | PASS |
-| ST05 | Attempt client deletion | Access denied | PASS |
-| ST06 | Attempt user registration | Access denied | PASS |
-| ST07 | Password confirmation mismatch | Request rejected | PASS |
-| ST08 | Change own password | Password updated | PASS |
-| ST09 | Logout | Session terminated | PASS |
-| ST10 | Register new client | Client saved | PASS after retest |
+| MBR01 | Register a member with all additional fields | Member ID 2 created and details displayed | PASS |
+| MBR02 | Register a member with optional phone and address left blank | Member ID 3 created; missing values displayed as “Not provided” | PASS |
 
-The staff registration test was repeated after the expected client count did not match the database count.
+The same two records also demonstrate the language and household-size fields; these are not counted as separate registrations.
 
-The repeated test successfully created client ID 15.
+The screenshots also show registration dates being assigned and new members receiving the default Active membership status.
 
-The record was displayed and retrieved after restarting the application.
+### 7.2 Input validation tests
 
-## 10. Independent Function-Level Security Testing
+A registration attempt was made using invalid values. The terminal output showed that the program rejected invalid input and requested replacement values.
 
-### Purpose
+| Test ID | Test input | Observed result | Status |
+|---|---|---|---|
+| IV01 | Numeric first name (`12345`) | Rejected; valid first name requested | PASS |
+| IV02 | Numeric last name (`45678`) | Rejected; valid last name requested | PASS |
+| IV03 | Phone containing letters (`abc123`) | Rejected | PASS |
+| IV04 | Phone number too short (`123`) | Rejected | PASS |
+| IV05 | Valid international phone format with `+357` | Accepted | PASS |
+| IV06 | Empty service | Rejected; service requested again | PASS |
+| IV07 | Negative household size (`-5`) | Rejected | PASS |
+| IV08 | Non-numeric household size (`abc`) | Rejected | PASS |
+| IV09 | Household size zero (`0`) | Rejected | PASS |
+| IV10 | Positive household size (`3`) | Accepted | PASS |
 
-To verify that access restrictions are enforced within individual application functions rather than relying only on menu restrictions.
+The registration code also allows the user to leave optional phone, address, preferred language and household size blank. A blank household size is represented as unknown (zero internally).
 
-### Testing Method
+Phone-format validation does not establish that a telephone number exists or belongs to the person registering.
 
-A separate testing program named SecurityTest.cpp was developed.
+## 8. Stage 4 – Member Search and Update Testing
 
-The program creates an isolated SQLite in-memory database using:
+The supplied terminal screenshots show member search and update operations.
+
+| Test ID | Test description | Observed result | Status |
+|---|---|---|---|
+| MS01 | Search using an unknown ID (`99999`) | “No matching record found” | PASS |
+| MS02 | Submit an empty search | “Search cannot be empty” | PASS |
+| MS03 | Search member by ID 5 | Correct member record displayed | PASS |
+| MS04 | Search by name | Matching member records displayed | PASS |
+| MS05 | Update member ID 5 | Updated information saved successfully | PASS |
+| MS06 | Search updated member by ID after update | Updated details displayed | PASS |
+
+The update screenshot shows the member's address, service, phone number, preferred language and household size being replaced. The application displayed “Member updated successfully.”
+
+## 9. Stage 4 – Membership Status Management
+
+Stage 4 adds administrator-controlled membership deactivation and reactivation.
+
+### 9.1 Deactivation
+
+| Test ID | Test description | Observed result | Status |
+|---|---|---|---|
+| MS07 | Administrator deactivates member ID 4 | Confirmation accepted; status changed to Inactive | PASS |
+
+The terminal screenshot shows:
+
+```text
+Deactivate this member? (y/n): y
+
+Membership status updated successfully.
+New status: Inactive
+```
+
+### 9.2 Reactivation
+
+| Test ID | Test description | Observed result | Status |
+|---|---|---|---|
+| MS08 | Administrator reactivates member ID 4 | Confirmation accepted; status changed to Active | PASS |
+
+The terminal screenshot shows:
+
+```text
+Reactivate this member? (y/n): y
+
+Membership status updated successfully.
+New status: Active
+```
+
+### 9.3 Persistence after application restart
+
+The application was exited and started again. The administrator searched for member ID 4.
+
+The search result showed:
+
+```text
+Member ID: 4
+Membership Status: Active
+```
+
+A further deactivation was then performed. After restarting and searching for member ID 4 again, the result showed:
+
+```text
+Member ID: 4
+Membership Status: Inactive
+```
+
+| Test ID | Test description | Observed result | Status |
+|---|---|---|---|
+| MS09 | Retrieve Active status after restart | Active status displayed | PASS |
+| MS10 | Retrieve Inactive status after restart | Inactive status displayed | PASS |
+
+These tests provide evidence that both membership status changes were saved to SQLite and retrieved after restarting the application.
+
+## 10. Role-Based Access Control Testing
+
+The supplied screenshots and source show administrator and staff access restrictions. The earlier staff-menu evidence predates the final membership-status recompilation; the final staff menu was checked in source, not a separate screenshot.
+
+The staff menu does not offer administrator-only member-management options such as deactivation and reactivation. Attempts to access restricted operations through the menu produced an access-denied message.
+
+| Test ID | Test description | Observed result | Status |
+|---|---|---|---|
+| RBAC01 | Staff attempts a restricted member-removal option in an earlier build | Access denied; administrator permission required | PASS |
+| RBAC02 | Staff attempts user registration through restricted menu option | Access denied; administrator permission required | PASS |
+| RBAC03 | Staff attempts member update through restricted menu option | Access denied; administrator permission required | PASS |
+
+The application also provides function-level permission checks, which were tested separately as described below.
+
+## 11. Independent Function-Level Security Testing
+
+### 11.1 Purpose
+
+A separate program, `SecurityTest.cpp`, was used to test access restrictions within application functions rather than relying only on menu restrictions.
+
+### 11.2 Testing method
+
+The test program creates an isolated in-memory SQLite database:
 
 ```cpp
 database.openDatabase(":memory:");
 ```
 
-This allows permission testing without modifying the main application database.
+This keeps the independent permission tests separate from the main application database.
 
-### Unauthenticated Access Tests
+### 11.3 Unauthenticated access tests
 
-| Test ID | Restricted operation | Expected result | Actual result | Status |
-|---|---|---|---|---|
-| SEC01 | Register client | Access denied | Access denied | PASS |
-| SEC02 | Search client | Access denied | Access denied | PASS |
-| SEC03 | Display clients | Access denied | Access denied | PASS |
-| SEC04 | Update client | Access denied | Access denied | PASS |
-| SEC05 | Delete client | Access denied | Access denied | PASS |
-| SEC06 | Register user | Access denied | Access denied | PASS |
-| SEC07 | Change password | Access denied | Access denied | PASS |
-| SEC11 | Unauthorised database loading | Access denied | Access denied | PASS |
+The supplied SecurityTest.cpp invokes the following operations before a user logs in:
 
-### Staff Permission Tests
+| Test ID | Restricted operation | Expected result |
+|---|---|---|
+| SEC01 | Register member | Access denied |
+| SEC02 | Search member | Access denied |
+| SEC03 | Display members | Access denied |
+| SEC04 | Update member | Access denied |
+| SEC05 | Deactivate member | Access denied |
+| SEC06 | Reactivate member | Access denied |
+| SEC07 | Register user | Access denied |
+| SEC08 | Change password | Access denied |
+| SEC09 | Load database records | Access denied |
 
-A temporary staff account was created inside the isolated testing database.
+The terminal output confirms that unauthorised database loading was blocked and returned the expected failure result.
 
-The account successfully authenticated with the staff role.
+### 11.4 Staff permission tests
 
-| Test ID | Restricted operation | Expected result | Actual result | Status |
-|---|---|---|---|---|
-| SEC08 | Staff attempts client update | Access denied | Access denied | PASS |
-| SEC09 | Staff attempts client deletion | Access denied | Access denied | PASS |
-| SEC10 | Staff attempts user registration | Access denied | Access denied | PASS |
+A temporary staff account was created in the isolated test database and authenticated successfully.
 
-### Independent Security Test Summary
+The supplied terminal output shows the following restrictions:
 
-- Total permission tests: 11
-- Passed: 11
-- Failed: 0
-- Pass rate: 100%
+| Test ID | Staff operation | Observed result | Status |
+|---|---|---|---|
+| SEC10 | Attempt member update | Access denied; administrator permission required | PASS |
+| SEC11 | Attempt member deactivation | Access denied; administrator permission required | PASS |
+| SEC12 | Attempt member reactivation | Access denied; administrator permission required | PASS |
+| SEC13 | Attempt user registration | Access denied; administrator permission required | PASS |
 
-Ten results were manually verified using terminal output. The additional database loading test includes a return-value check.
+The terminal output also shows that the temporary staff account logged out successfully.
 
-The test program does not currently use automated assertions to determine whether every permission test passes.
+### 11.5 Security test limitations
 
-These results apply only to the tested application-level restrictions.
+The current `SecurityTest.cpp` displays the results of permission checks, but it does not automatically assert every expected outcome and calculate a pass rate. The unauthorised database-loading check does include a return-value check.
 
-## 11. Database Backup Testing
+Therefore, the terminal output supports the observed access-denied results, but a fully automated permission-test pass rate has not been established.
 
-A timestamped database backup was created using PowerShell while the application was closed.
+## 12. Database Backup, Integrity and Persistence
 
-The original database and backup were compared using file hashes.
+### 12.1 Backup verification
 
-The comparison returned:
+The earlier report records that a timestamped backup was created while the application was closed. PowerShell file hashes were compared and the result was `True`, confirming that the copied backup matched the original file at that time.
 
-```text
-True
-```
+A complete backup restoration exercise has not been demonstrated.
 
-This confirmed that the backup matched the original database at the time of copying.
+### 12.2 Database integrity
 
-A complete backup restoration exercise was not performed.
-
-## 12. Database Integrity and Persistence Testing
-
-The database was opened in read-only mode using Python and SQLite.
+The earlier report records a read-only SQLite integrity check using:
 
 ```python
 import sqlite3
@@ -242,146 +317,183 @@ conn = sqlite3.connect(
 )
 
 cursor = conn.cursor()
-
 cursor.execute("PRAGMA integrity_check").fetchall()
 ```
 
-Result:
+Recorded result:
 
 ```text
 [('ok',)]
 ```
 
-No database corruption was reported by the integrity check.
+No database corruption was reported by that check.
 
-### Final Database Verification
+### 12.3 Stage 4 persistence verification
 
-| Test ID | Test description | Result |
-|---|---|---|
-| DV01 | SQLite integrity check | PASS |
-| DV02 | Administrator and staff accounts verified | PASS |
-| DV03 | Temporary testing account absent from main database | PASS |
-| DV04 | Staff registration retest | PASS |
-| DV05 | Display nine client records | PASS |
-| DV06 | Retrieve new client after application restart | PASS |
+The Stage 4 terminal screenshots provide additional evidence that:
 
-### Final Observed Database State
+- Newly registered member information was displayed after registration.
+- Updated member information could be retrieved through search.
+- Membership status changes were retrieved after restarting the application.
+- Both Active and Inactive statuses were successfully retrieved after restart.
 
-- Client records displayed: 9
-- Administrator accounts verified: 1
-- Staff accounts verified: 3
-- Total accounts verified: 4
-- Temporary testing account in main database: 0
-
-The last SQL client count was eight before the registration retest. Nine records were subsequently displayed by the application, and the newly added record was retrieved after restarting.
+The screenshots do not by themselves establish a complete backup restoration test or protection against every possible data-loss scenario.
 
 ## 13. Issues Identified and Resolved
 
-| Issue | Action taken |
+The earlier testing report records the following issues and actions:
+
+| Issue | Action recorded |
 |---|---|
-| Legacy password hash formats | Removed obsolete demonstration accounts after creating a backup |
-| Invalid phone formats in demonstration records | Corrected six demonstration phone values |
-| Weak password protection | Introduced salted PBKDF2 password hashing |
-| Repeated failed login attempts | Added a temporary login cooldown |
-| Menu-only access restrictions | Added function-level permission checks |
-| Client records retained after logout | Added clearing of the in-memory records |
-| Expected client count discrepancy | Repeated registration and verified persistence |
+| Legacy password hash formats | Obsolete demonstration accounts removed after creating a backup |
+| Invalid phone formats in demonstration records | Six demonstration phone values corrected |
+| Weak password protection | Salted PBKDF2 password hashing introduced |
+| Repeated failed login attempts | Temporary login cooldown added |
+| Menu-only access restrictions | Function-level permission checks added |
+| Client records retained after logout | In-memory records cleared on logout |
+| Expected client count discrepancy | Registration repeated and persistence verified |
+
+Stage 4 testing additionally demonstrated that invalid names, phone formats, empty service values and invalid household sizes are rejected during registration.
 
 The exact cause of the earlier missing demonstration record was not established.
 
 ## 14. Reproducing the Tests
 
-### Compile SQLite
+### 14.1 Compile SQLite
 
 ```powershell
 gcc -c sqlite3.c -o sqlite3.o
 ```
 
-### Compile the main application
+### 14.2 Compile the main application
 
 ```powershell
-g++ -std=c++14 main.cpp System.cpp Database.cpp Person.cpp Password.cpp sqlite3.o -o app.exe -lbcrypt
+g++ -std=c++14 -Wall -Wextra -pedantic main.cpp System.cpp Database.cpp Person.cpp Password.cpp sqlite3.o -o app.exe -lbcrypt
 ```
 
-### Run the main application
+### 14.3 Run the main application
 
 ```powershell
 .\app.exe
 ```
 
-### Compile the independent security test
+### 14.4 Compile the independent security test
 
 ```powershell
-g++ -std=c++14 SecurityTest.cpp System.cpp Database.cpp Person.cpp Password.cpp sqlite3.o -o security_test.exe -lbcrypt
+g++ -std=c++14 -Wall -Wextra -pedantic SecurityTest.cpp System.cpp Database.cpp Person.cpp Password.cpp sqlite3.o -o SecurityTest.exe -lbcrypt
 ```
 
-### Run the independent security test
+### 14.5 Run the independent security test
 
 ```powershell
-.\security_test.exe
+.\SecurityTest.exe
 ```
 
-Use the temporary demonstration account credentials defined in SecurityTest.cpp when prompted.
-
-Never use real account credentials for public testing examples.
+Use only the temporary demonstration credentials defined in `SecurityTest.cpp` when prompted. Never publish real account credentials.
 
 ## 15. Testing Evidence
 
-Testing evidence was collected through terminal screenshots showing:
+Terminal screenshots collected during Stage 4 show:
 
-- Successful compilation.
+- Successful compilation and application startup.
 - Administrator and staff authentication.
-- Password validation.
-- Failed login protection.
-- Client input validation.
-- Role-based access restrictions.
-- Independent security tests.
-- Database integrity verification.
-- Client persistence after restarting.
+- Member registration with additional membership information.
+- Optional registration fields left blank.
+- Rejection of invalid names and phone numbers.
+- Rejection of empty service values.
+- Rejection of negative, non-numeric and zero household sizes.
+- Successful registration with valid information.
+- Search by member ID and name.
+- Rejection of unknown and empty searches.
+- Successful member updates.
+- Successful member deactivation.
+- Successful member reactivation.
+- Active status retrieved after restarting the application.
+- Inactive status retrieved after restarting the application.
+- Staff access restrictions.
+- Independent security-test output.
 
-Screenshots containing personal information, account details or client records should be excluded from public repositories or anonymised before publication.
+The following screenshots from the recorded Windows session are included in the repository:
+
+```text
+screenshots/stage4-testing-evidence/
+    stage-4-build-and-backup.webp
+    stage-4-admin-membership-menu.webp
+    stage-4-independent-permission-test.webp
+    stage-4-optional-registration.webp
+    stage-4-search-validation.webp
+    stage-4-member-deactivation.webp
+    stage-4-member-reactivation.webp
+    stage-4-active-restart.webp
+    stage-4-inactive-restart.webp
+```
+
+The developer confirmed the member records in these screenshots are fictional tests. Images with more realistic-looking telephone numbers have been left out. The optional-registration and search-validation images are from an earlier Stage 4 build before the membership status menu change. The temporary, in-memory test credential shown in the independent test is a public test fixture only, not a real account.
+
+### Additional independent database review (22 December 2026)
+
+A separate review executed the supplied SQLite amalgamation and the Stage 4 database and person-model source in a Linux test harness, with a new synthetic database and assertions. This is separate from the author's manual Windows testing. The checks passed:
+
+| Check | Result |
+|---|---|
+| Repeat schema migration | PASS |
+| Register synthetic record, generated ID, extra fields, default Active status | PASS |
+| Reject invalid status, set Inactive and reopen the database | PASS |
+| Set Active and reopen; preserve ID and registration date | PASS |
+
+This test did not invoke the Windows BCrypt or application authentication code. A full rebuild and final end-to-end rerun on Windows remain separate from this check. See [DatabaseSmokeTest.cpp](DatabaseSmokeTest.cpp) for the reproducible database-only checks.
+
+On Linux, build these checks without the unused Windows password-verification function:
+
+```bash
+gcc -c sqlite3.c -o /tmp/stage4-sqlite.o
+g++ -std=c++14 -ffunction-sections -fdata-sections -I. DatabaseSmokeTest.cpp Database.cpp Person.cpp /tmp/stage4-sqlite.o -Wl,--gc-sections -ldl -lpthread -o /tmp/stage4-smoke
+test_dir=$(mktemp -d)
+/tmp/stage4-smoke "$test_dir/demo.db"
+```
+
+Use a new empty database path; this test is not intended for real member data.
 
 ## 16. Testing Limitations
 
-- Most Stage 2 and Stage 3 tests were manually verified.
+- Several Stage 1–3 results are carried forward from the earlier testing report and were not all repeated during Stage 4.
+- Most application tests are manually verified.
 - Automated test coverage is not measured.
-- Independent security tests do not currently use automated assertions.
+- Independent security tests do not currently use automated assertions for every permission check.
 - Direct access to the SQLite database file is outside the tested application permission controls.
 - Client information is not encrypted at rest.
-- Failed login protection is maintained within the running application.
+- Failed-login protection is maintained within the running application.
 - Full backup restoration has not been tested.
 - Large-scale performance and concurrent database access have not been tested.
-- Cross-platform compatibility has not been established for Stage 3.
+- Cross-platform compatibility has not been established for the current Windows Stage 4 build.
 - No professional security audit has been conducted.
 
 The application remains an educational prototype and should not be used to store sensitive real-world client information.
 
 ## 17. Future Testing Improvements
 
-- Automated unit testing.
-- Automated integration testing.
-- Automated permission assertions.
-- Database backup restoration testing.
-- Large-volume client registration testing.
-- Performance testing.
-- Cross-platform testing.
-- Accessibility testing.
-- Further privacy and security assessment.
+- Add automated unit tests.
+- Add automated integration tests.
+- Add automated permission assertions to `SecurityTest.cpp`.
+- Test backup restoration.
+- Test large-volume member registration.
+- Test performance and concurrent database access.
+- Test cross-platform compatibility.
+- Conduct accessibility testing.
+- Conduct further privacy and security assessment.
+- Save and organise the final Stage 4 screenshots in the repository.
 
 ## 18. Final Conclusion
 
-The planned functional, authentication, password management, input validation and application-level permission tests were completed successfully, including the staff registration retest.
+The evidence supplied for Stage 4 demonstrates successful member registration with additional membership fields, input validation, member searching, member updates, membership deactivation and reactivation, and persistence of both Active and Inactive membership statuses after restarting the application.
 
-All eleven independent permission tests passed.
+The supplied partial independent security-test output demonstrates that unauthenticated database loading and the four restricted staff operations were denied; the earlier unauthenticated calls are present in the test driver but not all visible in the selected screenshot.
 
-SQLite database integrity and client persistence were verified.
+Earlier Stage 1–3 results are carried forward rather than represented as newly repeated Stage 4 tests. The original [Stage 3 report](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/blob/8f18b58f09881ef6546b48868c5ed245737d5458/TEST_RESULTS.md) preserves further detail.
 
-The results demonstrate the progress achieved during the three development stages while identifying areas requiring further testing and improvement.
+The project has made substantial progress. Further automated testing, backup restoration testing and security assessment remain outstanding.
 
-Project: Dignity Centre Management System V2.0
-
-Development stage: Stage 3
-
-Testing completed: 21 December 2026
-
-Status: Core development and planned testing completed. Release preparation in progress.
+**Project:** Dignity Centre Management System V2.0  
+**Development stage:** Stage 4  
+**Stage 4 testing evidence supplied:** 22 December 2026  
+**Status:** Stage 4 functional testing documented; further testing and release preparation remain in progress.

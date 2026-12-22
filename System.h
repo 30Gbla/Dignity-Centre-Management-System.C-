@@ -1,4 +1,3 @@
-
 #ifndef SYSTEM_H
 #define SYSTEM_H
 
@@ -19,6 +18,9 @@ private:
     bool loggedIn = false;
     int failedLoginAttempts = 0;
 
+    // Shared membership status management
+    void changeMembershipStatus(const string& status);
+
 public:
     System(Database& db) : database(db) {}
 
@@ -26,7 +28,11 @@ public:
     void displayAll();
     void searchPerson();
     void updatePerson();
-    void deletePerson();
+
+    // Membership management
+    void deactivateMember();
+    void reactivateMember();
+
     bool registerUser();
     bool loginUser();
     void changePassword();

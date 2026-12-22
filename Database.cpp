@@ -66,6 +66,112 @@ bool Database::createTable()
     return true;
 }
 
+// Upgrade the existing clients table with membership fields
+bool Database::migrateMembersTable()
+{
+    if (db == nullptr)
+    {
+        return false;
+    }
+
+    auto execute = [this](const char* sql) -> bool
+    {
+        char* errorMessage = nullptr;
+
+        if (sqlite3_exec(db, sql, nullptr, nullptr,
+                         &errorMessage) != SQLITE_OK)
+        {
+            std::cerr << "Migration error: "
+                      << (errorMessage ? errorMessage : "Unknown error")
+                      << std::endl;
+
+            sqlite3_free(errorMessage);
+            return false;
+        }
+
+        return true;
+    };
+
+    auto addColumn = [this, &execute](
+        const std::string& columnName,
+        const char* sql) -> bool
+    {
+        sqlite3_stmt* stmt = nullptr;
+
+        if (sqlite3_prepare_v2(db,
+                "PRAGMA table_info(clients);",
+                -1, &stmt, nullptr) != SQLITE_OK)
+        {
+            return false;
+        }
+
+        bool exists = false;
+        int result;
+
+        while ((result = sqlite3_step(stmt)) == SQLITE_ROW)
+        {
+            const unsigned char* name =
+                sqlite3_column_text(stmt, 1);
+
+            if (name && columnName ==
+                reinterpret_cast<const char*>(name))
+            {
+                exists = true;
+            }
+        }
+
+        sqlite3_finalize(stmt);
+
+        if (result != SQLITE_DONE)
+        {
+            return false;
+        }
+
+        if (exists)
+        {
+            return true;
+        }
+
+        return execute(sql);
+    };
+
+    if (!execute("BEGIN IMMEDIATE TRANSACTION;"))
+    {
+        return false;
+    }
+
+    bool success =
+        addColumn("registrationDate",
+            "ALTER TABLE clients ADD COLUMN "
+            "registrationDate TEXT;") &&
+
+        addColumn("membershipStatus",
+            "ALTER TABLE clients ADD COLUMN "
+            "membershipStatus TEXT NOT NULL "
+            "DEFAULT 'Active' "
+            "CHECK(membershipStatus IN "
+            "('Active', 'Inactive'));") &&
+
+        addColumn("preferredLanguage",
+            "ALTER TABLE clients ADD COLUMN "
+            "preferredLanguage TEXT;") &&
+
+        addColumn("householdSize",
+            "ALTER TABLE clients ADD COLUMN "
+            "householdSize INTEGER "
+            "CHECK(householdSize >= 1);");
+
+    if (!success || !execute("COMMIT;"))
+    {
+        execute("ROLLBACK;");
+        return false;
+    }
+
+    std::cout << "Member database migration completed."
+              << std::endl;
+
+    return true;
+}
 // Create the users table
 bool Database::createUsersTable()
 {
@@ -153,7 +259,8 @@ void Database::closeDatabase()
         db = nullptr;
     }
 }
-// Insert a new client into the database
+
+// Register a new member in the database
 bool Database::insertClient(Person& client)
 {
     if (db == nullptr)
@@ -163,28 +270,60 @@ bool Database::insertClient(Person& client)
 
     const char* sql =
         "INSERT INTO clients "
-        "(firstName, lastName, phone, address, service) "
-        "VALUES (?, ?, ?, ?, ?);";
+        "(firstName, lastName, phone, address, service, "
+        "registrationDate, membershipStatus, "
+        "preferredLanguage, householdSize) "
+        "VALUES (?, ?, ?, ?, ?, date('now', 'localtime'), "
+        "'Active', ?, ?);";
 
     sqlite3_stmt* stmt = nullptr;
 
-    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK)
+    if (sqlite3_prepare_v2(db, sql, -1,
+                           &stmt, nullptr) != SQLITE_OK)
     {
-        std::cerr << "Failed to prepare statement." << std::endl;
+        std::cerr << "Failed to prepare registration: "
+                  << sqlite3_errmsg(db) << std::endl;
         return false;
     }
 
     bool success =
-        sqlite3_bind_text(stmt, 1, client.getFirstName().c_str(),
-                         -1, SQLITE_TRANSIENT) == SQLITE_OK &&
-        sqlite3_bind_text(stmt, 2, client.getLastName().c_str(),
-                         -1, SQLITE_TRANSIENT) == SQLITE_OK &&
-        sqlite3_bind_text(stmt, 3, client.getPhone().c_str(),
-                         -1, SQLITE_TRANSIENT) == SQLITE_OK &&
-        sqlite3_bind_text(stmt, 4, client.getAddress().c_str(),
-                         -1, SQLITE_TRANSIENT) == SQLITE_OK &&
-        sqlite3_bind_text(stmt, 5, client.getService().c_str(),
-                         -1, SQLITE_TRANSIENT) == SQLITE_OK;
+        sqlite3_bind_text(stmt, 1,
+            client.getFirstName().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK &&
+
+        sqlite3_bind_text(stmt, 2,
+            client.getLastName().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK &&
+
+        sqlite3_bind_text(stmt, 3,
+            client.getPhone().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK &&
+
+        sqlite3_bind_text(stmt, 4,
+            client.getAddress().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK &&
+
+        sqlite3_bind_text(stmt, 5,
+            client.getService().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK &&
+
+        sqlite3_bind_text(stmt, 6,
+            client.getPreferredLanguage().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK;
+
+    if (success)
+    {
+        if (client.getHouseholdSize() == 0)
+        {
+            success =
+                sqlite3_bind_null(stmt, 7) == SQLITE_OK;
+        }
+        else
+        {
+            success = sqlite3_bind_int(stmt, 7,
+                client.getHouseholdSize()) == SQLITE_OK;
+        }
+    }
 
     if (success)
     {
@@ -193,11 +332,14 @@ bool Database::insertClient(Person& client)
 
     if (success)
     {
-        client.setId(static_cast<int>(sqlite3_last_insert_rowid(db)));
+        client.setId(
+            static_cast<int>(sqlite3_last_insert_rowid(db)));
+
+        client.setMembershipStatus("Active");
     }
     else
     {
-        std::cerr << "Failed to insert client: "
+        std::cerr << "Failed to register member: "
                   << sqlite3_errmsg(db) << std::endl;
     }
 
@@ -205,7 +347,8 @@ bool Database::insertClient(Person& client)
 
     return success;
 }
-// Update an existing client in the database
+
+// Update an existing member in the database
 bool Database::updateClient(const Person& client)
 {
     if (db == nullptr)
@@ -216,29 +359,64 @@ bool Database::updateClient(const Person& client)
     const char* sql =
         "UPDATE clients SET "
         "firstName = ?, lastName = ?, phone = ?, "
-        "address = ?, service = ? WHERE id = ?;";
+        "address = ?, service = ?, "
+        "preferredLanguage = ?, householdSize = ? "
+        "WHERE id = ?;";
 
     sqlite3_stmt* stmt = nullptr;
 
-    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK)
+    if (sqlite3_prepare_v2(db, sql, -1,
+                           &stmt, nullptr) != SQLITE_OK)
     {
-        std::cerr << "Failed to prepare update statement."
-                  << std::endl;
+        std::cerr << "Failed to prepare member update: "
+                  << sqlite3_errmsg(db) << std::endl;
         return false;
     }
 
     bool success =
-        sqlite3_bind_text(stmt, 1, client.getFirstName().c_str(),
-                         -1, SQLITE_TRANSIENT) == SQLITE_OK &&
-        sqlite3_bind_text(stmt, 2, client.getLastName().c_str(),
-                         -1, SQLITE_TRANSIENT) == SQLITE_OK &&
-        sqlite3_bind_text(stmt, 3, client.getPhone().c_str(),
-                         -1, SQLITE_TRANSIENT) == SQLITE_OK &&
-        sqlite3_bind_text(stmt, 4, client.getAddress().c_str(),
-                         -1, SQLITE_TRANSIENT) == SQLITE_OK &&
-        sqlite3_bind_text(stmt, 5, client.getService().c_str(),
-                         -1, SQLITE_TRANSIENT) == SQLITE_OK &&
-        sqlite3_bind_int(stmt, 6, client.getId()) == SQLITE_OK;
+        sqlite3_bind_text(stmt, 1,
+            client.getFirstName().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK &&
+
+        sqlite3_bind_text(stmt, 2,
+            client.getLastName().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK &&
+
+        sqlite3_bind_text(stmt, 3,
+            client.getPhone().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK &&
+
+        sqlite3_bind_text(stmt, 4,
+            client.getAddress().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK &&
+
+        sqlite3_bind_text(stmt, 5,
+            client.getService().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK &&
+
+        sqlite3_bind_text(stmt, 6,
+            client.getPreferredLanguage().c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK;
+
+    if (success)
+    {
+        if (client.getHouseholdSize() == 0)
+        {
+            success =
+                sqlite3_bind_null(stmt, 7) == SQLITE_OK;
+        }
+        else
+        {
+            success = sqlite3_bind_int(stmt, 7,
+                client.getHouseholdSize()) == SQLITE_OK;
+        }
+    }
+
+    if (success)
+    {
+        success = sqlite3_bind_int(stmt, 8,
+            client.getId()) == SQLITE_OK;
+    }
 
     if (success)
     {
@@ -246,32 +424,53 @@ bool Database::updateClient(const Person& client)
                   sqlite3_changes(db) == 1;
     }
 
+    if (!success)
+    {
+        std::cerr << "Failed to update member."
+                  << std::endl;
+    }
+
     sqlite3_finalize(stmt);
 
     return success;
 }
-// Delete a client from the database
-bool Database::deleteClient(int id)
+
+// Change membership status without deleting the record
+bool Database::updateMembershipStatus(
+    int id, const std::string& status)
 {
-    if (db == nullptr)
+    if (db == nullptr || id <= 0)
     {
+        return false;
+    }
+
+    // Only valid membership statuses are accepted
+    if (status != "Active" && status != "Inactive")
+    {
+        std::cerr << "Invalid membership status."
+                  << std::endl;
         return false;
     }
 
     const char* sql =
-        "DELETE FROM clients WHERE id = ?;";
+        "UPDATE clients SET membershipStatus = ? "
+        "WHERE id = ?;";
 
     sqlite3_stmt* stmt = nullptr;
 
-    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK)
+    if (sqlite3_prepare_v2(db, sql, -1,
+                           &stmt, nullptr) != SQLITE_OK)
     {
-        std::cerr << "Failed to prepare delete statement."
+        std::cerr << "Failed to prepare status update."
                   << std::endl;
         return false;
     }
 
     bool success =
-        sqlite3_bind_int(stmt, 1, id) == SQLITE_OK;
+        sqlite3_bind_text(stmt, 1, status.c_str(),
+            -1, SQLITE_TRANSIENT) == SQLITE_OK &&
+
+        sqlite3_bind_int(stmt, 2, id) == SQLITE_OK;
 
     if (success)
     {
@@ -279,11 +478,18 @@ bool Database::deleteClient(int id)
                   sqlite3_changes(db) == 1;
     }
 
+    if (!success)
+    {
+        std::cerr << "Failed to update membership status."
+                  << std::endl;
+    }
+
     sqlite3_finalize(stmt);
 
     return success;
 }
-// Load all clients from the database
+
+// Load all members from the database
 bool Database::loadClients(std::vector<Person>& clients)
 {
     if (db == nullptr)
@@ -293,13 +499,17 @@ bool Database::loadClients(std::vector<Person>& clients)
 
     const char* sql =
         "SELECT id, firstName, lastName, phone, "
-        "address, service FROM clients ORDER BY id;";
+        "address, service, registrationDate, "
+        "membershipStatus, preferredLanguage, "
+        "householdSize FROM clients ORDER BY id;";
 
     sqlite3_stmt* stmt = nullptr;
 
-    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK)
+    if (sqlite3_prepare_v2(db, sql, -1,
+                           &stmt, nullptr) != SQLITE_OK)
     {
-        std::cerr << "Failed to load clients." << std::endl;
+        std::cerr << "Failed to load members: "
+                  << sqlite3_errmsg(db) << std::endl;
         return false;
     }
 
@@ -333,6 +543,21 @@ bool Database::loadClients(std::vector<Person>& clients)
 
         client.setId(sqlite3_column_int(stmt, 0));
 
+        // Load additional membership information
+        client.setRegistrationDate(readText(6));
+        client.setMembershipStatus(readText(7));
+        client.setPreferredLanguage(readText(8));
+
+        if (sqlite3_column_type(stmt, 9) == SQLITE_NULL)
+        {
+            client.setHouseholdSize(0);
+        }
+        else
+        {
+            client.setHouseholdSize(
+                sqlite3_column_int(stmt, 9));
+        }
+
         loadedClients.push_back(client);
     }
 
@@ -340,7 +565,8 @@ bool Database::loadClients(std::vector<Person>& clients)
 
     if (result != SQLITE_DONE)
     {
-        std::cerr << "Error reading clients." << std::endl;
+        std::cerr << "Error reading members."
+                  << std::endl;
         return false;
     }
 

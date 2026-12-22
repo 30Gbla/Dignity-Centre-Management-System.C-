@@ -15,11 +15,19 @@ int main()
         return 1;
     }
 
-    // Create the clients table
-    if (!database.createTable())
-    {
-        return 1;
-    }
+   // Create the clients table
+if (!database.createTable())
+{
+    return 1;
+}
+
+// Upgrade the database with membership fields
+if (!database.migrateMembersTable())
+{
+    std::cerr << "Failed to upgrade member database."
+              << std::endl;
+    return 1;
+}
 
     // Create the users table
     if (!database.createUsersTable())

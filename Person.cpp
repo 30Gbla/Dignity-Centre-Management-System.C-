@@ -9,7 +9,7 @@ static bool isEmpty(const string& value)
     return value.find_first_not_of(" \t\r\n") == string::npos;
 }
 
-// Check the client's name
+// Validate the member's name
 static bool validName(const string& name)
 {
     bool hasLetter = false;
@@ -32,9 +32,12 @@ static bool validName(const string& name)
     return hasLetter;
 }
 
-// Check the client's Cyprus phone number
+// Accept local and international phone numbers
 static bool validPhone(const string& phone)
 {
+    if (isEmpty(phone))
+        return true;
+
     string number;
 
     for (unsigned char c : phone)
@@ -43,20 +46,27 @@ static bool validPhone(const string& phone)
         {
             number += c;
         }
-        else if (c != ' ' && c != '-')
+        else if (c != ' ' && c != '-' &&
+                 c != '(' && c != ')')
         {
             return false;
         }
     }
 
-    // Remove the Cyprus country code
-    if (number.substr(0, 4) == "+357")
-    {
-        number = number.substr(4);
-    }
+    if (number.empty())
+        return false;
 
-    // Cyprus phone numbers must contain 8 digits
-    if (number.length() != 8)
+    if (number[0] == '+')
+    {
+        number.erase(0, 1);
+
+        if (number.length() < 7 ||
+            number.length() > 15)
+        {
+            return false;
+        }
+    }
+    else if (number.length() != 8)
     {
         return false;
     }
@@ -64,9 +74,7 @@ static bool validPhone(const string& phone)
     for (unsigned char c : number)
     {
         if (!isdigit(c))
-        {
             return false;
-        }
     }
 
     return true;
@@ -84,12 +92,14 @@ Person::Person(string fn, string ln, string ph,
     service = serv;
 }
 
+// Collect member registration information
 bool Person::setData()
 {
     do
     {
         cout << "Enter First Name: ";
-        if (!getline(cin, firstName)) return false;
+        if (!getline(cin, firstName))
+            return false;
 
         if (!validName(firstName))
             cout << "[ERROR] Enter a valid first name.\n";
@@ -99,7 +109,8 @@ bool Person::setData()
     do
     {
         cout << "Enter Last Name: ";
-        if (!getline(cin, lastName)) return false;
+        if (!getline(cin, lastName))
+            return false;
 
         if (!validName(lastName))
             cout << "[ERROR] Enter a valid last name.\n";
@@ -108,47 +119,122 @@ bool Person::setData()
 
     do
     {
-        cout << "Enter Phone Number: ";
-        if (!getline(cin, phone)) return false;
+        cout << "Enter Phone Number (optional): ";
+        if (!getline(cin, phone))
+            return false;
 
-       if (!validPhone(phone))
-    cout << "[ERROR] Enter an 8-digit Cyprus phone "
-         << "number, with or without +357.\n";
+        if (!validPhone(phone))
+        {
+            cout << "[ERROR] Enter a valid local or "
+                 << "international phone number.\n";
+        }
 
     } while (!validPhone(phone));
 
+    if (isEmpty(phone))
+        phone.clear();
+
+    cout << "Enter Address (optional): ";
+    if (!getline(cin, address))
+        return false;
+
+    if (isEmpty(address))
+        address.clear();
+
     do
     {
-        cout << "Enter Address: ";
-        if (!getline(cin, address)) return false;
-
-        if (isEmpty(address))
-            cout << "[ERROR] Address cannot be empty.\n";
-
-    } while (isEmpty(address));
-
-    do
-    {
-        cout << "Enter Service Provided: ";
-        if (!getline(cin, service)) return false;
+        cout << "Enter Service Required: ";
+        if (!getline(cin, service))
+            return false;
 
         if (isEmpty(service))
             cout << "[ERROR] Service cannot be empty.\n";
 
     } while (isEmpty(service));
 
+    cout << "Enter Preferred Language (optional): ";
+    if (!getline(cin, preferredLanguage))
+        return false;
+
+    if (isEmpty(preferredLanguage))
+        preferredLanguage.clear();
+
+    string input;
+
+    while (true)
+    {
+        cout << "Enter Household Size "
+             << "(press Enter if unknown): ";
+
+        if (!getline(cin, input))
+            return false;
+
+        if (isEmpty(input))
+        {
+            householdSize = 0;
+            break;
+        }
+
+        stringstream ss(input);
+        int size;
+        char extra;
+
+        if ((ss >> size) &&
+            !(ss >> extra) &&
+            size >= 1)
+        {
+            householdSize = size;
+            break;
+        }
+
+        cout << "[ERROR] Enter a positive whole number.\n";
+    }
+
     return true;
 }
 
+// Display member information
 void Person::displayData() const
 {
-    cout << "\n==============================\n";
-    cout << "Client ID: " << id << endl;
-    cout << "Name: " << firstName << " " << lastName << endl;
-    cout << "Phone: " << phone << endl;
-    cout << "Address: " << address << endl;
+    cout << "\n====================================\n";
+    cout << "MEMBER INFORMATION\n";
+    cout << "====================================\n";
+
+    cout << "Member ID: " << id << endl;
+    cout << "Name: " << firstName << " "
+         << lastName << endl;
+
+    cout << "Phone: "
+         << (phone.empty() ? "Not provided" : phone)
+         << endl;
+
+    cout << "Address: "
+         << (address.empty() ? "Not provided" : address)
+         << endl;
+
     cout << "Service: " << service << endl;
-    cout << "==============================\n";
+
+    cout << "Registration Date: "
+         << (registrationDate.empty()
+             ? "Unknown" : registrationDate)
+         << endl;
+
+    cout << "Membership Status: "
+         << membershipStatus << endl;
+
+    cout << "Preferred Language: "
+         << (preferredLanguage.empty()
+             ? "Not provided" : preferredLanguage)
+         << endl;
+
+    cout << "Household Size: ";
+
+    if (householdSize == 0)
+        cout << "Unknown" << endl;
+    else
+        cout << householdSize << endl;
+
+    cout << "====================================\n";
 }
 
 string Person::getFirstName() const
@@ -174,4 +260,46 @@ string Person::getAddress() const
 string Person::getService() const
 {
     return service;
+}
+
+// Membership getters
+string Person::getRegistrationDate() const
+{
+    return registrationDate;
+}
+
+string Person::getMembershipStatus() const
+{
+    return membershipStatus;
+}
+
+string Person::getPreferredLanguage() const
+{
+    return preferredLanguage;
+}
+
+int Person::getHouseholdSize() const
+{
+    return householdSize;
+}
+
+// Membership setters
+void Person::setRegistrationDate(const string& value)
+{
+    registrationDate = value;
+}
+
+void Person::setMembershipStatus(const string& value)
+{
+    membershipStatus = value;
+}
+
+void Person::setPreferredLanguage(const string& value)
+{
+    preferredLanguage = value;
+}
+
+void Person::setHouseholdSize(int value)
+{
+    householdSize = value;
 }

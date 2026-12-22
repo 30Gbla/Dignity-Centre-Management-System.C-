@@ -1,422 +1,260 @@
+# Dignity Centre Management System V2.0 — Stage 4
 
-# Dignity Centre Management System – Version 2.0 (Stage 3)
+**Originally started: March 2026 | Latest development milestone: Version 2.0, Stage 4 (December 2026)**
 
-## Project Overview
+This is an updated version of the original project, not a new repository. The [first GitHub commit was made on 18 March 2026](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/ff5031decffdf23e5013c82f695a3d2c31249f55); the original commit history is preserved.
 
-The Dignity Centre Management System is a C++ console application designed to help community support organisations manage client records and services.
+## Project timeline
 
-The project aims to improve the organisation, storage and retrieval of client information while reducing the difficulties associated with manual record keeping.
-
-Version 2.0 introduces SQLite database integration, user authentication, role-based access control, password management and improved input validation.
-
-## Project Objectives
-
-- Improve the management of client information.
-- Reduce manual record-keeping errors.
-- Provide persistent database storage.
-- Restrict sensitive operations to authorised users.
-- Improve password protection.
-- Develop a maintainable object-oriented application.
-- Apply software engineering and database management concepts to a practical problem.
-
-## Main Features
-
-### Client Management
-
-- Register new clients.
-- Automatically generate unique client IDs.
-- Search clients by first name, last name, phone number or ID.
-- Display all registered clients.
-- Update existing client information.
-- Delete client records with confirmation.
-- Validate client information before saving.
-- Retain client records after restarting the application.
-
-### User Management
-
-- First-time administrator account setup.
-- Administrator and staff accounts.
-- User authentication.
-- Administrator-controlled staff registration.
-- Password change functionality.
-- User logout and session management.
-- Duplicate username prevention.
-
-### Security Features
-
-- PBKDF2-HMAC-SHA256 password hashing.
-- 600,000 password hashing iterations.
-- Random 16-byte password salts.
-- 32-byte derived password hashes.
-- Minimum password length of 15 characters.
-- Masked password input.
-- Password confirmation validation.
-- Five failed login attempts followed by a 30-second cooldown.
-- Failed login counter reset after successful authentication.
-- Role-based access control.
-- Permission checks within individual management functions.
-- SQLite prepared statements for supported database operations.
-- Database backup and integrity verification.
-
-## User Roles and Permissions
-
-| Operation | Administrator | Staff |
+| Date | Milestone | Evidence |
 |---|---|---|
-| Register clients | Yes | Yes |
-| Search clients | Yes | Yes |
-| Display clients | Yes | Yes |
-| Update clients | Yes | No |
-| Delete clients | Yes | No |
-| Register users | Yes | No |
-| Change own password | Yes | Yes |
-| Logout | Yes | Yes |
+| 18–19 March 2026 | Initial repository, early uploads and project documentation | [First commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/ff5031decffdf23e5013c82f695a3d2c31249f55) |
+| 23 May 2026 | Earlier project files and screenshot archive reorganized | [May commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/3dac6f36094178202a71fac2b56c72787b6115a6) |
+| 22 July 2026 | Earlier interface screenshots organized | [July commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/e3d3795b4509a8d890b458650b53871b0c82b662) |
+| 18 December 2026 | Version 2.0 Stage 1 manual functional testing | [Stage 1 evidence](screenshots/stage1-testing-evidence/) |
+| 19 December 2026 | Version 2.0 Stage 2 SQLite integration and testing | [Stage 2 evidence](screenshots/stage2-testing-evidence/) |
+| 21 December 2026 | Version 2.0 Stage 3 published: authentication and permissions | [Stage 3 commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/027e7f46474f668b345c9236f1103a67391c6a7c) |
+| 22 December 2026 | Version 2.0 Stage 4: membership fields and status management | [Stage 4 evidence](screenshots/stage4-testing-evidence/) |
 
-## Technologies Used
+[View the full GitHub commit history](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commits/main/). The dates in the repository file list show the most recent changes to those files, not the age of the project.
 
+
+## Project overview
+
+The Dignity Centre Management System is a C++14 console application designed to support a community organisation with member registration, record retrieval, service information and membership administration.
+
+The project explores how to reduce duplicated work when paper-based registration is transferred into spreadsheets. Stage 4 extends the earlier client-record prototype with additional membership information and a basic membership lifecycle.
+
+This is an educational prototype. It has not undergone a professional security, privacy or operational-readiness audit and must not be used with real sensitive member data until those reviews and safeguards are completed.
+
+## Stage 4 features
+
+### Member management
+- Register members with first name, last name and service required.
+- Capture optional phone number, address and preferred language.
+- Capture optional household size.
+- Assign a database-generated member ID.
+- Record a registration date and default membership status.
+- Search members and display member information.
+- Update editable member details while retaining the member ID, registration date and membership status.
+- Deactivate and reactivate members without routinely deleting their records.
+
+### User access
+- First-time administrator setup.
+- Administrator and staff accounts.
+- Password authentication and password changes.
+- Role-based menu options and function-level permission checks.
+- Staff can register, search and display members.
+- Administrator-only operations include member updates, membership status changes and user registration.
+
+### Data and password handling
+- SQLite database storage.
+- Prepared statements for database operations shown in the implementation.
+- PBKDF2-HMAC-SHA256 password hashing through the Windows BCrypt API.
+- Random salts and password verification.
+- Input validation for names, phone number format, service and household size.
+
+Phone validation checks formatting only; it does not verify that a number exists or belongs to the person entering it.
+
+## Technologies
 - C++14
 - SQLite
 - Windows BCrypt API
+- GCC / G++
 - Visual Studio Code
-- GCC / G++ compiler
-- Python for database verification
 - PowerShell
-- Git and GitHub for version control and project publication
+- Git and GitHub
 
-## System Architecture
+## Source files
 
-The application separates client information, system operations, database management and password security into different components.
-
-- Person: Represents client information and validates input.
-- System: Manages application operations, authentication and permissions.
-- Database: Handles SQLite connections and database operations.
-- Password: Handles password hashing and verification.
-- Main: Initialises the database and starts the application.
-
-This structure improves maintainability and separates the responsibilities of different parts of the program.
-
-## Object-Oriented Programming
-
-The project applies the following programming concepts:
-
-- Classes and objects.
-- Encapsulation.
-- Constructors and destructors.
-- Private and public class members.
-- References.
-- Vectors.
-- Modular programming.
-- Separation of responsibilities.
-- Resource management.
-
-## Database Design
-
-The application uses SQLite to store information locally in:
-
-`dignity_centre.db`
-
-### Clients Table
-
-| Field | Description |
+| File | Purpose |
 |---|---|
-| id | Unique client ID |
-| firstName | Client first name |
-| lastName | Client last name |
-| phone | Client phone number |
-| address | Client address |
-| service | Service provided |
+| `main.cpp` | Database initialisation and application entry point |
+| `Person.h`, `Person.cpp` | Member data model, input validation and display |
+| `System.h`, `System.cpp` | Application workflow, authentication, permissions and menus |
+| `Database.h`, `Database.cpp` | SQLite schema, migration and data operations |
+| `Password.h`, `Password.cpp` | Password hashing and verification |
+| `SecurityTest.cpp` | Independent, in-memory permission test driver |
+| `sqlite3.c`, `sqlite3.h` | SQLite amalgamation source and header |
+| `TEST_RESULTS.md` | Testing history, observed Stage 4 results and limitations |
 
-### Users Table
+## Build on Windows
 
-| Field | Description |
-|---|---|
-| id | Unique user ID |
-| username | Unique account username |
-| passwordHash | Salted password hash |
-| role | Administrator or staff |
+Run these commands from the project directory in PowerShell.
 
-Passwords are stored as salted hashes rather than plaintext.
-
-## Input Validation
-
-The application validates client information before registration and updating.
-
-Validation includes:
-
-- Empty name rejection.
-- Invalid name character rejection.
-- Phone number format validation.
-- Cyprus phone number format with or without the +357 prefix.
-- Empty address rejection.
-- Empty service rejection.
-- Password length validation.
-- Password confirmation validation.
-
-Phone validation checks the input format rather than verifying that a telephone number exists.
-
-## Installation and Compilation
-
-### Requirements
-
-- Windows operating system.
-- Visual Studio Code or another suitable code editor.
-- GCC and G++ compiler.
-- C++14 support.
-- SQLite source files.
-- Windows BCrypt library support.
-
-### Step 1: Open the project folder
-
-Open the project folder in Visual Studio Code and start a PowerShell terminal.
-
-### Step 2: Compile SQLite
+### 1. Compile SQLite
 
 ```powershell
 gcc -c sqlite3.c -o sqlite3.o
 ```
 
-### Step 3: Compile the application
+### 2. Compile the application
 
 ```powershell
-g++ -std=c++14 main.cpp System.cpp Database.cpp Person.cpp Password.cpp sqlite3.o -o app.exe -lbcrypt
+g++ -std=c++14 -Wall -Wextra -pedantic main.cpp System.cpp Database.cpp Person.cpp Password.cpp sqlite3.o -o app.exe -lbcrypt
 ```
 
-### Step 4: Run the application
+### 3. Run the application
 
 ```powershell
 .\app.exe
 ```
 
-On the first launch with a new database, the application requests the creation of an administrator account.
+On first launch with a new database, the application requests creation of the first administrator account. Use a unique password that meets the application's minimum length requirement.
 
-The administrator must choose a password containing at least 15 characters.
+## Build and run the independent security test
+
+Compile separately from the main application:
+
+```powershell
+g++ -std=c++14 -Wall -Wextra -pedantic SecurityTest.cpp System.cpp Database.cpp Person.cpp Password.cpp sqlite3.o -o SecurityTest.exe -lbcrypt
+```
+
+Then run:
+
+```powershell
+.\SecurityTest.exe
+```
+
+The test uses an in-memory SQLite database. It creates a temporary staff account and exercises unauthenticated and staff-restricted operations. The current test driver prints the outcomes, but it does not automatically assert every expected denial. Do not interpret its output as a complete automated security audit.
+
+## Membership status behaviour
+
+Administrators can deactivate and reactivate a member. The member record remains in SQLite and the status is persisted. The Stage 4 manual testing recorded successful status changes and retrieval of both `Active` and `Inactive` after restarting the application.
+
+The application currently retains the legacy `clients` table and related function names internally while presenting the records as members in the user interface. This is a naming inconsistency, not a separate member table.
 
 ## Testing
 
-The application was tested on Windows using Visual Studio Code, G++, SQLite and Python.
+The testing report includes the previously documented Stage 1–3 results and the Stage 4 evidence supplied on 22 December 2026.
 
-### Functional Testing
+Stage 4 evidence includes:
+- Member registration with optional membership fields.
+- Rejection of invalid names, phone formats, empty service values and invalid household sizes.
+- Search by member ID and name.
+- Member update.
+- Administrator deactivation and reactivation.
+- Retrieval of both membership statuses after application restarts.
+- Staff restrictions on administrator-only operations.
+- Independent security-test terminal output.
 
-- Database connection.
-- Database table creation.
-- Client registration.
-- Automatic client ID generation.
-- Client searching.
-- Client display.
-- Client updating.
-- Client deletion.
-- Administrator authentication.
-- Staff authentication.
-- Duplicate username rejection.
-- Password changing.
-- Password confirmation.
-- Failed login protection.
-- Input validation.
-- Logout.
-- Database persistence after restarting.
+See [`TEST_RESULTS.md`](TEST_RESULTS.md) for the recorded test cases and limitations. Some earlier Stage 1–3 results are carried forward from the prior report and were not all repeated during Stage 4.
 
-### Independent Security Testing
+## Evidence and privacy
 
-A separate testing program was developed to test permission restrictions without using the main application menu.
+The public repository includes selected genuine test screenshots. The member records shown in the evidence are fictional test data, confirmed by the developer. Screenshots with more realistic-looking telephone numbers are not included. Do not commit the live SQLite database, database backups, executable files, private credentials or real member records.
 
-The program uses an isolated SQLite in-memory database to avoid modifying the main database.
+## Known limitations and next improvements
 
-| Test | Result |
-|---|---|
-| Unauthorised client registration | Passed |
-| Unauthorised client search | Passed |
-| Unauthorised client display | Passed |
-| Unauthorised client update | Passed |
-| Unauthorised client deletion | Passed |
-| Unauthorised user registration | Passed |
-| Unauthorised password change | Passed |
-| Staff attempting client update | Passed |
-| Staff attempting client deletion | Passed |
-| Staff attempting user registration | Passed |
-| Unauthorised database loading | Passed |
+- Console-based interface.
+- Windows-specific BCrypt dependency.
+- SQLite data is not encrypted at rest.
+- Application role checks do not protect the database file from direct filesystem access.
+- The independent security test does not yet use automated assertions for every case.
+- Full backup restoration has not been tested.
+- Large-volume and concurrent-access performance have not been tested.
+- No professional security audit has been conducted.
+- Audit logging, reports, CSV export and the organisation's other requested modules remain future development unless separately implemented and tested.
 
-All 11 independent permission tests passed. Ten tests were manually verified through terminal output, and the unauthorised database loading test includes a return-value check.
+## Development history
 
-### Running the Security Tests
+- **Stage 1:** Initial member/client record management and file-based functionality.
+- **Stage 2:** SQLite persistence and database-backed record operations.
+- **Stage 3:** Authentication, administrator/staff roles, password handling and access controls.
+- **Stage 4:** Additional membership information, validation improvements, member status deactivation/reactivation and persistence testing.
 
-```powershell
-g++ -std=c++14 SecurityTest.cpp System.cpp Database.cpp Person.cpp Password.cpp sqlite3.o -o security_test.exe -lbcrypt
-```
+**Current status:** Stage 4 membership functionality and manual test results are documented; additional privacy-safe screenshots, broader automated testing, and production-readiness review remain in progress.
 
-```powershell
-.\security_test.exe
-```
+## Testing evidence by stage
 
-The testing program creates a temporary staff account. Its demonstration credentials are defined in SecurityTest.cpp and must not be used for real accounts.
+| Stage | Milestone | Evidence |
+|---|---|---|
+| 1 | File-backed client management | [Stage 1 screenshots](screenshots/stage1-testing-evidence/) |
+| 2 | Migration to SQLite | [Stage 2 screenshots](screenshots/stage2-testing-evidence/) |
+| 3 | Authentication and permission controls | [Stage 3 screenshots](screenshots/stage3-testing-evidence/) |
+| 4 | Membership information and status lifecycle | [Stage 4 screenshots](screenshots/stage4-testing-evidence/) |
 
-### Database Verification
+These folders contain selected original Windows screenshots from the relevant development stage, not simulated images. See the [complete testing report](TEST_RESULTS.md) for additional documented checks; some early images with personal-looking addresses or contact information are not republished here.
 
-Database integrity was checked using SQLite's PRAGMA integrity_check command through Python.
+## Stage 4 screenshots
 
-The integrity check returned:
+### Windows compilation, database integrity and backup
+Both the main application and independent test compiled with exit code 0. The integrity check returned `ok` and the backup matched its source at copy time (not a restore test). The earlier staff menu at the top predates this recompilation.
 
-```text
-[('ok',)]
-```
+![Stage 4 Windows compilation and backup verification](screenshots/stage4-testing-evidence/stage-4-build-and-backup.webp)
 
-Client persistence was also verified by registering a client, restarting the application and retrieving the saved record.
+### Administrator membership menu
+After recompilation, database migration and sign-in succeeded; the administrator menu includes deactivation and reactivation.
 
-Further testing information is documented in TEST_RESULTS.md.
+![Stage 4 administrator membership menu](screenshots/stage4-testing-evidence/stage-4-admin-membership-menu.webp)
 
-## Project Files
+### Independent permission testing
+The in-memory test shows unauthenticated database loading blocked and staff attempts to update, deactivate, reactivate or register users denied. The printed credentials are solely the hard-coded, temporary test fixture in `SecurityTest.cpp`, not a production account. Only the database-loading check is asserted automatically.
 
-| File | Purpose |
-|---|---|
-| main.cpp | Application entry point |
-| Person.h | Client class declaration |
-| Person.cpp | Client information and validation |
-| System.h | Management system declaration |
-| System.cpp | Application operations and access control |
-| Database.h | Database class declaration |
-| Database.cpp | SQLite database operations |
-| Password.h | Password function declarations |
-| Password.cpp | Password hashing and verification |
-| SecurityTest.cpp | Independent permission testing |
-| sqlite3.c | SQLite implementation |
-| sqlite3.h | SQLite header |
-| README.md | Project documentation |
-| TEST_RESULTS.md | Testing documentation |
+![Stage 4 function-level permission test](screenshots/stage4-testing-evidence/stage-4-independent-permission-test.webp)
 
-## Project Development History
+### Registration with optional fields blank (earlier Stage 4 build)
+Test member ID 3 was registered successfully without telephone number, address, preferred language or household size. The menu in this screenshot predates deactivation/reactivation.
 
-### Version 2.0 – Stage 1
+![Stage 4 optional member registration test](screenshots/stage4-testing-evidence/stage-4-optional-registration.webp)
 
-- Improved client management functions.
-- Case-insensitive client searching.
-- Client ID searching.
-- Improved application menu.
-- Functional testing.
+### Search validation (earlier Stage 4 build)
+A search for nonexistent ID 99999 returned no matching record. Empty search input was rejected.
 
-### Version 2.0 – Stage 2
+![Stage 4 missing record and empty search outcomes](screenshots/stage4-testing-evidence/stage-4-search-validation.webp)
 
-- Migration from text-file storage to SQLite.
-- Persistent client records.
-- Automatic client ID generation.
-- Database connection and table creation.
-- Database-based registration, searching, updating and deletion.
+### Deactivation and reactivation
+A fictional test member (ID 4) changed to Inactive, then Active, without deleting the original record.
 
-### Version 2.0 – Stage 3
+![Stage 4 deactivation test](screenshots/stage4-testing-evidence/stage-4-member-deactivation.webp)
 
-- User authentication.
-- Administrator and staff roles.
-- Salted PBKDF2 password hashing.
-- Password management.
-- Failed login protection.
-- Improved client input validation.
-- Function-level permission checks.
-- Independent security testing.
-- Database backup and integrity verification.
+![Stage 4 reactivation test](screenshots/stage4-testing-evidence/stage-4-member-reactivation.webp)
 
-## Technical Challenges and Solutions
+### Status after restarting
+The recorded activity shows ID 4 retrieved as Active after one restart and Inactive after a later deactivation and restart.
 
-### Persistent Data Storage
+![Stage 4 active status retrieved after restart](screenshots/stage4-testing-evidence/stage-4-active-restart.webp)
 
-Text-file storage was replaced with SQLite to improve structured data management and persistence.
+![Stage 4 inactive status retrieved after restart](screenshots/stage4-testing-evidence/stage-4-inactive-restart.webp)
 
-### Password Protection
-
-Salted PBKDF2 password hashing was introduced to avoid storing plaintext passwords and increase resistance to password guessing.
-
-### Access Control
-
-Permission checks were implemented within individual management functions instead of relying only on menu restrictions.
-
-### Data Validation
-
-Input validation was introduced to reduce incomplete and incorrectly formatted client records.
-
-### Safe Testing
-
-An isolated in-memory database was used to test permission restrictions without modifying the main database.
-
-## Current Limitations
-
-- The application currently uses a console-based interface.
-- The current password implementation depends on the Windows BCrypt API.
-- Client information is not encrypted at rest.
-- Application-level permissions do not prevent direct access to the SQLite database file.
-- Operating system file permissions are required to protect database files.
-- The failed login counter is maintained within the application session.
-- Most independent permission tests currently require manual verification.
-- The application has not undergone a professional security audit.
-- The application is an educational prototype and is not yet suitable for storing sensitive real-world client information.
-
-## Future Improvements
-
-- Graphical user interface.
-- Cross-platform compatibility.
-- Service history management.
-- Audit logging.
-- Advanced reporting and statistics.
-- Improved database access protection.
-- Automated database backups.
-- Persistent failed login protection.
-- Automated unit and integration testing.
-- Accessibility improvements.
-- Further privacy and security assessments.
-
-## Data Privacy
-
-Only demonstration data should be used for testing and public project examples.
-
-Database files, database backups, private client information and real account credentials must not be included in the public GitHub repository.
-
-## Developer
-
-Computer Information Systems Student
-
-European University Cyprus
-
-This project was developed to apply programming, database management, software engineering and security concepts to a practical community support management system.
-
-## Project Status
-
-Version 2.0 – Stage 3
-
-Core development and planned functional testing completed.
-
-Documentation and release preparation in progress.
-
+The [testing report](TEST_RESULTS.md) also documents the recorded registration, invalid input, update, and status persistence cases. A separate review check using a synthetic database verified the schema migration, new member fields, status validation, and status persistence after reopening; this did not exercise Windows authentication.
 
 ## Stage 3 screenshots
+
 
 ### Login menu
 
 The Stage 3 console application connects to SQLite and displays the login menu.
 
-![Stage 3 console login menu after a successful SQLite connection](screenshots/stage-3-login.webp)
+![Stage 3 console login menu after a successful SQLite connection](screenshots/stage3-testing-evidence/stage-3-login.webp)
 
 ### Staff permissions check
 
 The test uses a temporary staff account. It shows that updating or deleting client records and creating user accounts require administrator permissions.
 
-![Stage 3 test output showing staff access denied for three administrator-only actions](screenshots/stage-3-staff-permissions.webp)
+![Stage 3 test output showing staff access denied for three administrator-only actions](screenshots/stage3-testing-evidence/stage-3-staff-permissions.webp)
 
 
 ### Failed login and recovery
 
 Repeated incorrect sign-ins triggered a 30-second cooldown. After the wait, a correct sign-in succeeded (AU07–AU08).
 
-![Failed sign-in, cooldown, and a successful administrator sign-in after the wait](screenshots/stage-3-login-recovery.webp)
+![Failed sign-in, cooldown, and a successful administrator sign-in after the wait](screenshots/stage3-testing-evidence/stage-3-login-recovery.webp)
 
 ### Invalid input rejected
 
 The registration form rejected a numeric first name and prompted for the field again rather than saving it (IV01).
 
-![Registration screen rejecting a numeric first name](screenshots/stage-3-input-validation.webp)
+![Registration screen rejecting a numeric first name](screenshots/stage3-testing-evidence/stage-3-input-validation.webp)
 
 ### Backup verification
 
 A file-hash comparison returned true: the backup matched the original database at the time of copying. This was not a restore test.
 
-![PowerShell output confirming that the original database and backup hashes match](screenshots/stage-3-backup-verification.webp)
+![PowerShell output confirming that the original database and backup hashes match](screenshots/stage3-testing-evidence/stage-3-backup-verification.webp)
 
 ### What changed after a retest
 
 In the first staff registration run, the record count did not match what was expected. The cause was not confirmed. On retest, the application saved a demonstration record, and staff retrieved that same record by ID after a restart (ST10, DV06). The record itself is not shown here to avoid publishing personal-looking data.
 
-See the [full test report](TEST_RESULTS.md) for all documented cases, including 11 of 11 Stage 2 database tests and 11 of 11 Stage 3 function-level permission checks. These are prototype results, not an external audit.
+See the [Stage 3 test report](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/blob/8f18b58f09881ef6546b48868c5ed245737d5458/TEST_RESULTS.md) for the documented earlier cases, including 11 of 11 Stage 2 database tests and 11 of 11 Stage 3 function-level permission checks. These are prototype results, not an external audit.
