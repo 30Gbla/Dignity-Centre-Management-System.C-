@@ -14,13 +14,21 @@ private:
     string address;
     string service;
 
+    // Additional membership information
+    string registrationDate;
+    string membershipStatus = "Active";
+    string preferredLanguage;
+    int householdSize = 0;
+
 public:
     Person();
 
-    Person(string fn, string ln, string ph, string addr, string serv);
+    Person(string fn, string ln, string ph,
+           string addr, string serv);
 
     int getId() const { return id; }
     void setId(int value) { id = value; }
+
     bool setData();
     void displayData() const;
 
@@ -30,6 +38,18 @@ public:
     string getAddress() const;
     string getService() const;
     string toFileString() const;
+
+    // Membership getters
+    string getRegistrationDate() const;
+    string getMembershipStatus() const;
+    string getPreferredLanguage() const;
+    int getHouseholdSize() const;
+
+    // Membership setters
+    void setRegistrationDate(const string& value);
+    void setMembershipStatus(const string& value);
+    void setPreferredLanguage(const string& value);
+    void setHouseholdSize(int value);
 };
 
 #endif

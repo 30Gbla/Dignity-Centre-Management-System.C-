@@ -50,7 +50,7 @@ static string lower(string value)
 
 void System::addPerson()
 {
-    // Only authorised users can register clients
+    // Only authorised users can register members
     if (!loggedIn ||
         (currentRole != "admin" && currentRole != "staff"))
     {
@@ -58,21 +58,42 @@ void System::addPerson()
         return;
     }
 
+    cout << "\n===== MEMBER REGISTRATION =====\n\n";
+
     Person p;
-    if (!p.setData()) return;
 
+    if (!p.setData())
+        return;
 
-    // Save the new client into the database
+    // Save the new member into the database
     if (!database.insertClient(p))
     {
-        cout << "\nFailed to register client.\n";
+        cout << "\nFailed to register member.\n";
         return;
     }
-    records.push_back(p);
-    cout << "\nClient added successfully. ID: "
-         << p.getId() << "\n";
-}
 
+    cout << "\nMember registered successfully. ID: "
+         << p.getId() << "\n";
+
+    // Reload records to retrieve the registration date
+    if (!loadFromDatabase())
+    {
+        records.clear();
+
+        cout << "Member saved, but records could not "
+             << "be refreshed.\n";
+        return;
+    }
+
+    for (const auto& person : records)
+    {
+        if (person.getId() == p.getId())
+        {
+            person.displayData();
+            break;
+        }
+    }
+}
 
 void System::displayAll()
 {
@@ -194,7 +215,7 @@ int System::readId()
 
 void System::updatePerson()
 {
-    // Only administrators can update client records
+    // Only administrators can update member records
     if (!loggedIn || currentRole != "admin")
     {
         cout << "\nAccess denied. Administrator permission required.\n";
@@ -203,13 +224,89 @@ void System::updatePerson()
 
     if (!loadFromDatabase())
     {
-        cout << "Failed to load client records.\n";
+        cout << "Failed to load member records.\n";
         return;
     }
 
+    int id = readId();
+
+    if (!id)
+        return;
+
+    for (auto& person : records)
+    {
+        if (person.getId() == id)
+        {
+            cout << "\n===== CURRENT MEMBER DETAILS =====\n";
+
+            person.displayData();
+
+            cout << "\n===== UPDATE MEMBER DETAILS =====\n";
+            cout << "Enter replacement details for editable fields.\n";
+
+            // Preserve existing membership information
+            Person replacement = person;
+
+            if (!replacement.setData())
+                return;
+
+            if (!database.updateClient(replacement))
+            {
+                cout << "Failed to update member in database.\n";
+                return;
+            }
+
+            person = replacement;
+
+            cout << "\nMember updated successfully.\n";
+
+            person.displayData();
+
+            return;
+        }
+    }
+
+    cout << "Member ID not found.\n";
+}
+
+// Deactivate an existing member
+void System::deactivateMember()
+{
+    changeMembershipStatus("Inactive");
+}
+
+// Reactivate an existing member
+void System::reactivateMember()
+{
+    changeMembershipStatus("Active");
+}
+
+// Manage membership status
+void System::changeMembershipStatus(const string& status)
+{
+    // Only administrators can change membership status
+    if (!loggedIn || currentRole != "admin")
+    {
+        cout << "\nAccess denied. Administrator permission required.\n";
+        return;
+    }
+
+    if (status != "Active" && status != "Inactive")
+    {
+        cout << "Invalid membership status.\n";
+        return;
+    }
+
+    if (!loadFromDatabase())
+    {
+        cout << "Failed to load member records.\n";
+        return;
+    }
 
     int id = readId();
-    if (!id) return;
+
+    if (!id)
+        return;
 
     for (auto& person : records)
     {
@@ -217,83 +314,52 @@ void System::updatePerson()
         {
             person.displayData();
 
-            cout << "Enter replacement details for all fields.\n";
-
-            Person replacement;
-
-            if (!replacement.setData())
-                return;
-
-            replacement.setId(id);
-
-            if (!database.updateClient(replacement))
+            if (person.getMembershipStatus() == status)
             {
-                cout << "Failed to update client in database.\n";
+                cout << "\nMember is already "
+                     << status << ".\n";
                 return;
             }
 
-            person = replacement;
+            string action;
 
-            cout << "Client updated successfully.\n";
-            return;
-        }
-    }
+            if (status == "Inactive")
+                action = "Deactivate";
+            else
+                action = "Reactivate";
 
-    cout << "Client ID not found.\n";
-}
+            cout << "\n" << action
+                 << " this member? (y/n): ";
 
-
-void System::deletePerson()
-{
-    // Only administrators can delete client records
-    if (!loggedIn || currentRole != "admin")
-    {
-        cout << "\nAccess denied. Administrator permission required.\n";
-        return;
-    }
-
-    if (!loadFromDatabase())
-    {
-        cout << "Failed to load client records.\n";
-        return;
-    }
-
-
-    int id = readId();
-    if (!id) return;
-
-    for (auto it = records.begin(); it != records.end(); ++it)
-    {
-        if (it->getId() == id)
-        {
-            it->displayData();
-
-            cout << "Delete this client? (y/n): ";
             string answer;
 
-            if (getline(cin, answer) && lower(answer) == "y")
+            if (!getline(cin, answer) ||
+                lower(answer) != "y")
             {
-                if (!database.deleteClient(id))
-                {
-                    cout << "Failed to delete client from database.\n";
-                    return;
-                }
-
-                records.erase(it);
-
-                cout << "Client deleted successfully.\n";
+                cout << "Operation cancelled.\n";
+                return;
             }
-            else
+
+            if (!database.updateMembershipStatus(id, status))
             {
-                cout << "Deletion cancelled.\n";
+                cout << "Failed to update membership status.\n";
+                return;
             }
+
+            person.setMembershipStatus(status);
+
+            cout << "\nMembership status updated successfully.\n";
+            cout << "New status: " << status << "\n";
+
+            person.displayData();
 
             return;
         }
     }
 
-    cout << "Client ID not found.\n";
+    cout << "Member ID not found.\n";
 }
+
 
 bool System::loadFromDatabase()
 {
@@ -509,7 +575,6 @@ void System::logout()
 
     cout << "\nLogged out successfully.\n";
 }
-
 void System::menu()
 {
     int choice;
@@ -530,11 +595,16 @@ void System::menu()
             cout << "Logged in as: " << currentUsername << "\n";
             cout << "Role: " << currentRole << "\n\n";
 
-            cout << "1. Register Client\n";
-            cout << "2. Search Client\n";
-            cout << "3. Display All Clients\n";
-            cout << "4. Update Client\n";
-            cout << "5. Delete Client\n";
+            cout << "1. Register Member\n";
+            cout << "2. Search Member\n";
+            cout << "3. Display All Members\n";
+
+            if (currentRole == "admin")
+            {
+                cout << "4. Update Member\n";
+                cout << "5. Deactivate Member\n";
+            }
+
             cout << "6. Logout\n";
             cout << "7. Exit\n";
 
@@ -544,12 +614,19 @@ void System::menu()
             }
 
             cout << "9. Change Password\n";
+
+            if (currentRole == "admin")
+            {
+                cout << "10. Reactivate Member\n";
+            }
         }
 
-        cout << "Choose Option: ";
+        cout << "\nChoose Option: ";
 
         string input;
-        if (!getline(cin, input)) return;
+
+        if (!getline(cin, input))
+            return;
 
         istringstream parser(input);
         char extra;
@@ -592,26 +669,18 @@ void System::menu()
                     displayAll();
                     break;
 
-                  case 4:
-                     if (currentRole == "admin")
-                {
-                      updatePerson();
-                }
-                  else
-                {
-                   cout << "\nAccess denied. Administrator permission required.\n";
-                }
-                  break;
+                case 4:
+                    if (currentRole == "admin")
+                        updatePerson();
+                    else
+                        cout << "\nAccess denied.\n";
+                    break;
 
                 case 5:
                     if (currentRole == "admin")
-                    {
-                        deletePerson();
-                    }
+                        deactivateMember();
                     else
-                    {
-                        cout << "\nAccess denied. Administrator permission required.\n";
-                    }
+                        cout << "\nAccess denied.\n";
                     break;
 
                 case 6:
@@ -622,19 +691,22 @@ void System::menu()
                     cout << "\nExiting system...\n";
                     return;
 
-                             case 8:
+                case 8:
                     if (currentRole == "admin")
-                    {
                         registerUser();
-                    }
                     else
-                    {
-                        cout << "\nAccess denied. Administrator permission required.\n";
-                    }
+                        cout << "\nAccess denied.\n";
                     break;
 
                 case 9:
                     changePassword();
+                    break;
+
+                case 10:
+                    if (currentRole == "admin")
+                        reactivateMember();
+                    else
+                        cout << "\nAccess denied.\n";
                     break;
 
                 default:

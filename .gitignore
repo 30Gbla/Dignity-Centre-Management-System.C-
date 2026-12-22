@@ -1,12 +1,12 @@
-
-# Compiled program files
+# Compiled outputs
 *.exe
 *.o
 *.obj
 app
 security_test
+SecurityTest
 
-# SQLite database files and backups
+# Local database files and backups
 *.db
 *.db-journal
 *.db-wal
@@ -20,38 +20,28 @@ security_test
 *.backup
 backups/
 
-# Client text records
+# Local records and archives
 records*.txt
-
-# Compressed archives
 *.zip
 *.rar
 *.7z
 
-# Private screenshots and testing evidence
-*.png
-*.jpg
-*.jpeg
-*.webp
-screenshots/
-evidence/
-private/
-
-# Local credentials
+# Private credentials and secrets
 .env
 .env.*
 credentials.txt
 passwords.txt
 secrets/
 
-# IDE settings
+# Local IDE settings
 .vs/
 .vscode/
 
-# Temporary files
+# Temporary and operating-system files
 *.tmp
 *.log
-
-# Operating system files
 Thumbs.db
 .DS_Store
+
+# Evidence is allowed to be versioned, but review/redact it before committing.
+# Keep private or raw evidence outside screenshots/ or add explicit patterns here.
