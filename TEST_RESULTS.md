@@ -416,7 +416,7 @@ Terminal screenshots collected during Stage 4 show:
 The following screenshots from the recorded Windows session are included in the repository:
 
 ```text
-screenshots/
+screenshots/stage4-testing-evidence/
     stage-4-build-and-backup.webp
     stage-4-admin-membership-menu.webp
     stage-4-independent-permission-test.webp

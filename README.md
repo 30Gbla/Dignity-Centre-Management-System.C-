@@ -151,41 +151,41 @@ The public repository includes selected genuine test screenshots. The member rec
 ### Windows compilation, database integrity and backup
 Both the main application and independent test compiled with exit code 0. The integrity check returned `ok` and the backup matched its source at copy time (not a restore test). The earlier staff menu at the top predates this recompilation.
 
-![Stage 4 Windows compilation and backup verification](screenshots/stage-4-build-and-backup.webp)
+![Stage 4 Windows compilation and backup verification](screenshots/stage4-testing-evidence/stage-4-build-and-backup.webp)
 
 ### Administrator membership menu
 After recompilation, database migration and sign-in succeeded; the administrator menu includes deactivation and reactivation.
 
-![Stage 4 administrator membership menu](screenshots/stage-4-admin-membership-menu.webp)
+![Stage 4 administrator membership menu](screenshots/stage4-testing-evidence/stage-4-admin-membership-menu.webp)
 
 ### Independent permission testing
 The in-memory test shows unauthenticated database loading blocked and staff attempts to update, deactivate, reactivate or register users denied. The printed credentials are solely the hard-coded, temporary test fixture in `SecurityTest.cpp`, not a production account. Only the database-loading check is asserted automatically.
 
-![Stage 4 function-level permission test](screenshots/stage-4-independent-permission-test.webp)
+![Stage 4 function-level permission test](screenshots/stage4-testing-evidence/stage-4-independent-permission-test.webp)
 
 ### Registration with optional fields blank (earlier Stage 4 build)
 Test member ID 3 was registered successfully without telephone number, address, preferred language or household size. The menu in this screenshot predates deactivation/reactivation.
 
-![Stage 4 optional member registration test](screenshots/stage-4-optional-registration.webp)
+![Stage 4 optional member registration test](screenshots/stage4-testing-evidence/stage-4-optional-registration.webp)
 
 ### Search validation (earlier Stage 4 build)
 A search for nonexistent ID 99999 returned no matching record. Empty search input was rejected.
 
-![Stage 4 missing record and empty search outcomes](screenshots/stage-4-search-validation.webp)
+![Stage 4 missing record and empty search outcomes](screenshots/stage4-testing-evidence/stage-4-search-validation.webp)
 
 ### Deactivation and reactivation
 A fictional test member (ID 4) changed to Inactive, then Active, without deleting the original record.
 
-![Stage 4 deactivation test](screenshots/stage-4-member-deactivation.webp)
+![Stage 4 deactivation test](screenshots/stage4-testing-evidence/stage-4-member-deactivation.webp)
 
-![Stage 4 reactivation test](screenshots/stage-4-member-reactivation.webp)
+![Stage 4 reactivation test](screenshots/stage4-testing-evidence/stage-4-member-reactivation.webp)
 
 ### Status after restarting
 The recorded activity shows ID 4 retrieved as Active after one restart and Inactive after a later deactivation and restart.
 
-![Stage 4 active status retrieved after restart](screenshots/stage-4-active-restart.webp)
+![Stage 4 active status retrieved after restart](screenshots/stage4-testing-evidence/stage-4-active-restart.webp)
 
-![Stage 4 inactive status retrieved after restart](screenshots/stage-4-inactive-restart.webp)
+![Stage 4 inactive status retrieved after restart](screenshots/stage4-testing-evidence/stage-4-inactive-restart.webp)
 
 The [testing report](TEST_RESULTS.md) also documents the recorded registration, invalid input, update, and status persistence cases. A separate review check using a synthetic database verified the schema migration, new member fields, status validation, and status persistence after reopening; this did not exercise Windows authentication.
 
