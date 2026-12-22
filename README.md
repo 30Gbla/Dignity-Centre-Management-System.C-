@@ -27,6 +27,17 @@ The project explores how to reduce duplicated work when paper-based registration
 
 This is an educational prototype. It has not undergone a professional security, privacy or operational-readiness audit and must not be used with real sensitive member data until those reviews and safeguards are completed.
 
+## Engineering decisions and trade-offs
+
+| Decision | Technical benefit | Remaining limitation |
+|---|---|---|
+| Move from text files to SQLite | Structured records, generated IDs and database-backed retrieval after restarting | Local database file access must be protected; the data is not encrypted at rest |
+| Separate authentication from staff and administrator permissions | Different roles can access different actions; checks within functions supplement menu restrictions | Application permissions do not prevent direct filesystem access |
+| Use deactivation and reactivation instead of routine permanent deletion | Membership status can change without losing the record or its original registration date | A real deployment would also need a data retention and deletion policy |
+| Test with demonstration records and a separate in-memory database | Permission testing can be repeated without altering the working member database | More automated assertions, a complete Windows rerun and backup restoration tests remain future work |
+
+The [test report](TEST_RESULTS.md) documents both successful outcomes and rejected inputs, alongside the limitations of the prototype. The [stage-by-stage screenshot evidence](screenshots/) links original terminal captures to each milestone.
+
 ## Stage 4 features
 
 ### Member management

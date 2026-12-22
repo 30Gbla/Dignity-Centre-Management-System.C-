@@ -1,0 +1,4 @@
+# SQLite amalgamation is a bundled third-party dependency.
+# Exclude it from language statistics so the application code is represented accurately.
+/sqlite3.c linguist-vendored=true
+/sqlite3.h linguist-vendored=true
