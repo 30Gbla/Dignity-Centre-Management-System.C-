@@ -146,6 +146,17 @@ The public repository includes selected genuine test screenshots. The member rec
 
 **Current status:** Stage 4 membership functionality and manual test results are documented; additional privacy-safe screenshots, broader automated testing, and production-readiness review remain in progress.
 
+## Testing evidence by stage
+
+| Stage | Milestone | Evidence |
+|---|---|---|
+| 1 | File-backed client management | [Stage 1 screenshots](screenshots/stage1-testing-evidence/) |
+| 2 | Migration to SQLite | [Stage 2 screenshots](screenshots/stage2-testing-evidence/) |
+| 3 | Authentication and permission controls | [Stage 3 screenshots](screenshots/stage3-testing-evidence/) |
+| 4 | Membership information and status lifecycle | [Stage 4 screenshots](screenshots/stage4-testing-evidence/) |
+
+These folders contain selected original Windows screenshots from the relevant development stage, not simulated images. See the [complete testing report](TEST_RESULTS.md) for additional documented checks; some early images with personal-looking addresses or contact information are not republished here.
+
 ## Stage 4 screenshots
 
 ### Windows compilation, database integrity and backup
@@ -196,32 +207,32 @@ The [testing report](TEST_RESULTS.md) also documents the recorded registration, 
 
 The Stage 3 console application connects to SQLite and displays the login menu.
 
-![Stage 3 console login menu after a successful SQLite connection](screenshots/stage-3-login.webp)
+![Stage 3 console login menu after a successful SQLite connection](screenshots/stage3-testing-evidence/stage-3-login.webp)
 
 ### Staff permissions check
 
 The test uses a temporary staff account. It shows that updating or deleting client records and creating user accounts require administrator permissions.
 
-![Stage 3 test output showing staff access denied for three administrator-only actions](screenshots/stage-3-staff-permissions.webp)
+![Stage 3 test output showing staff access denied for three administrator-only actions](screenshots/stage3-testing-evidence/stage-3-staff-permissions.webp)
 
 
 ### Failed login and recovery
 
 Repeated incorrect sign-ins triggered a 30-second cooldown. After the wait, a correct sign-in succeeded (AU07–AU08).
 
-![Failed sign-in, cooldown, and a successful administrator sign-in after the wait](screenshots/stage-3-login-recovery.webp)
+![Failed sign-in, cooldown, and a successful administrator sign-in after the wait](screenshots/stage3-testing-evidence/stage-3-login-recovery.webp)
 
 ### Invalid input rejected
 
 The registration form rejected a numeric first name and prompted for the field again rather than saving it (IV01).
 
-![Registration screen rejecting a numeric first name](screenshots/stage-3-input-validation.webp)
+![Registration screen rejecting a numeric first name](screenshots/stage3-testing-evidence/stage-3-input-validation.webp)
 
 ### Backup verification
 
 A file-hash comparison returned true: the backup matched the original database at the time of copying. This was not a restore test.
 
-![PowerShell output confirming that the original database and backup hashes match](screenshots/stage-3-backup-verification.webp)
+![PowerShell output confirming that the original database and backup hashes match](screenshots/stage3-testing-evidence/stage-3-backup-verification.webp)
 
 ### What changed after a retest
 
