@@ -1,5 +1,24 @@
 # Dignity Centre Management System V2.0 — Stage 4
 
+**Originally started: March 2026 | Latest development milestone: Version 2.0, Stage 4 (December 2026)**
+
+This is an updated version of the original project, not a new repository. The [first GitHub commit was made on 18 March 2026](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/ff5031decffdf23e5013c82f695a3d2c31249f55); the original commit history is preserved.
+
+## Project timeline
+
+| Date | Milestone | Evidence |
+|---|---|---|
+| 18–19 March 2026 | Initial repository, early uploads and project documentation | [First commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/ff5031decffdf23e5013c82f695a3d2c31249f55) |
+| 23 May 2026 | Earlier project files and screenshot archive reorganized | [May commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/3dac6f36094178202a71fac2b56c72787b6115a6) |
+| 22 July 2026 | Earlier interface screenshots organized | [July commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/e3d3795b4509a8d890b458650b53871b0c82b662) |
+| 18 December 2026 | Version 2.0 Stage 1 manual functional testing | [Stage 1 evidence](screenshots/stage1-testing-evidence/) |
+| 19 December 2026 | Version 2.0 Stage 2 SQLite integration and testing | [Stage 2 evidence](screenshots/stage2-testing-evidence/) |
+| 21 December 2026 | Version 2.0 Stage 3 published: authentication and permissions | [Stage 3 commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/027e7f46474f668b345c9236f1103a67391c6a7c) |
+| 22 December 2026 | Version 2.0 Stage 4: membership fields and status management | [Stage 4 evidence](screenshots/stage4-testing-evidence/) |
+
+[View the full GitHub commit history](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commits/main/). The dates in the repository file list show the most recent changes to those files, not the age of the project.
+
+
 ## Project overview
 
 The Dignity Centre Management System is a C++14 console application designed to support a community organisation with member registration, record retrieval, service information and membership administration.
