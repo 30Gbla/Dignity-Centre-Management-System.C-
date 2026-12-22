@@ -1,14 +1,17 @@
 # Dignity Centre Management System V2.0 — Stage 4
 
-**Originally started: March 2026 | Latest development milestone: Version 2.0, Stage 4 (December 2026)**
+**Early prototype: February 2024 | Current repository: March 2026 | Latest milestone: Version 2.0, Stage 4 (December 2026)**
 
-This is an updated version of the original project, not a new repository. The [first GitHub commit was made on 18 March 2026](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/ff5031decffdf23e5013c82f695a3d2c31249f55); the original commit history is preserved.
+The project originated as a separate C++ benefits-application file-management prototype, first committed on 27 February 2024. That version explored registration, searching and binary file storage. The original prototype is retained privately to avoid publishing any stored records.
+
+The current repository is an updated version of the project, not a new repository. Its [first GitHub commit was made on 18 March 2026](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/ff5031decffdf23e5013c82f695a3d2c31249f55); the original commit history is preserved.
 
 ## Project timeline
 
 | Date | Milestone | Evidence |
 |---|---|---|
-| 18–19 March 2026 | Initial repository, early uploads and project documentation | [First commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/ff5031decffdf23e5013c82f695a3d2c31249f55) |
+| 27 February 2024 | Early C++ benefits-application prototype: registration, search and binary file storage | Original commit retained in a private predecessor repository |
+| 18–19 March 2026 | Current repository established, early uploads and project documentation | [First commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/ff5031decffdf23e5013c82f695a3d2c31249f55) |
 | 23 May 2026 | Earlier project files and screenshot archive reorganized | [May commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/3dac6f36094178202a71fac2b56c72787b6115a6) |
 | 22 July 2026 | Earlier interface screenshots organized | [July commit](https://github.com/30Gbla/Dignity-Centre-Management-System.C-/commit/e3d3795b4509a8d890b458650b53871b0c82b662) |
 | 18 December 2026 | Version 2.0 Stage 1 manual functional testing | [Stage 1 evidence](screenshots/stage1-testing-evidence/) |
